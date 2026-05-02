@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AETHER Weather — Professional 3D glassmorphism weather experience">
+    <title>AETHER Weather</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<!-- Ambient Background Canvas -->
+<canvas id="bgCanvas" class="bg-canvas"></canvas>
+
+<div class="app-container">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar" id="sidebar">
+
+        <!-- Search -->
+        <div class="search-wrap">
+            <div class="search-3d" id="searchBox3d">
+                <i class='bx bx-search search-ico'></i>
+                <input type="text" id="searchInput" placeholder="Search any city…" autocomplete="off">
+                <button id="locationBtn" class="gps-btn" title="Use my location">
+                    <i class='bx bx-current-location'></i>
+                </button>
+            </div>
+            <div id="searchResults" class="search-results hidden"></div>
+        </div>
+
+        <!-- Initial State -->
+        <div id="initialMessage" class="initial-msg">
+            <div class="globe-orb">
+                <i class='bx bx-globe'></i>
+                <div class="orb-ring r1"></div>
+                <div class="orb-ring r2"></div>
+                <div class="orb-ring r3"></div>
+            </div>
+            <h2 class="brand-name">AETHER</h2>
+            <p>Search a city or tap GPS to start</p>
+        </div>
+
+        <!-- Weather Panel (hidden until data loads) -->
+        <div class="w-panel hidden" id="weatherPanel">
+
+            <!-- Hero Card -->
+            <div class="hero-card glass-3d tilt-card" id="heroCard">
+                <div class="hero-glow" id="heroGlow"></div>
+                <div class="hero-top">
+                    <div class="city-info">
+                        <h1 id="locationName" class="city-name">--</h1>
+                        <p id="currentDateTime" class="date-time">--</p>
+                    </div>
+                    <div class="day-night-badge" id="dayNightBadge">
+                        <i class='bx bx-sun'></i><span id="dayNightLabel">Day</span>
+                    </div>
+                </div>
+                <div class="hero-mid">
+                    <div class="w-icon-wrap">
+                        <i id="mainWeatherIcon" class="bx bx-sun w-icon-main"></i>
+                        <div class="icon-halo"></div>
+                    </div>
+                    <div class="temp-block">
+                        <div class="temp-display">
+                            <span id="currentTemp" class="temp-num">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <p id="weatherDesc" class="w-desc">--</p>
+                        <div class="feels-row">
+                            <i class='bx bx-body'></i>
+                            Feels like <strong id="feelsLike">--</strong>°C
+                        </div>
+                    </div>
+                </div>
+                <!-- DNA Pills -->
+                <div class="dna-row" id="dnaPills"></div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card glass-3d tilt-card">
+                    <i class='bx bx-water stat-ico'></i>
+                    <div><span class="s-label">Rain</span><span id="precipVal" class="s-val">--</span></div>
+                </div>
+                <div class="stat-card glass-3d tilt-card">
+                    <i class='bx bx-wind stat-ico'></i>
+                    <div><span class="s-label">Wind</span><span id="windVal" class="s-val">--</span></div>
+                </div>
+                <div class="stat-card glass-3d tilt-card">
+                    <i class='bx bx-droplet stat-ico'></i>
+                    <div><span class="s-label">Humidity</span><span id="humidityVal" class="s-val">--</span></div>
+                </div>
+                <div class="stat-card glass-3d tilt-card">
+                    <i class='bx bxs-thermometer stat-ico'></i>
+                    <div><span class="s-label">Pressure</span><span id="pressureVal" class="s-val">--</span></div>
+                </div>
+                <div class="stat-card glass-3d tilt-card">
+                    <i class='bx bx-show stat-ico'></i>
+                    <div><span class="s-label">Visibility</span><span id="visibilityVal" class="s-val">--</span></div>
+                </div>
+                <div class="stat-card glass-3d tilt-card uv-stat-card">
+                    <div class="uv-wrap">
+                        <canvas id="uvGaugeCanvas" width="56" height="32"></canvas>
+                        <span id="uvNum" class="uv-num-overlay">--</span>
+                    </div>
+                    <div><span class="s-label">UV Index</span><span id="uvVal" class="s-val">--</span></div>
+                </div>
+            </div>
+
+            <!-- Instruments Row: Compass + Sun Arc -->
+            <div class="instruments-row">
+                <div class="instr-card glass-3d tilt-card">
+                    <div class="instr-title"><i class='bx bx-compass'></i> Wind</div>
+                    <canvas id="compassCanvas" width="112" height="112"></canvas>
+                    <p id="windDirLabel" class="dir-label">--</p>
+                    <p id="gustLabel" class="gust-label">Gusts: --</p>
+                </div>
+                <div class="instr-card glass-3d tilt-card">
+                    <div class="instr-title"><i class='bx bx-sun'></i> Sun Arc</div>
+                    <canvas id="sunArcCanvas" width="112" height="72"></canvas>
+                    <div class="sun-times">
+                        <span id="sunriseLabel">🌅 --</span>
+                        <span id="sunsetLabel">🌇 --</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Moon Phase -->
+            <div class="moon-card glass-3d tilt-card">
+                <canvas id="moonCanvas" width="72" height="72"></canvas>
+                <div class="moon-info">
+                    <div class="instr-title"><i class='bx bx-moon'></i> Moon Phase</div>
+                    <p id="moonPhaseName" class="moon-name">--</p>
+                    <p id="moonIllum" class="moon-illum">-- % illuminated</p>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div id="alertsContainer" class="alerts-wrap hidden"></div>
+
+            <!-- Forecast Chart Card -->
+            <div class="chart-card glass-3d">
+                <div class="chart-top">
+                    <div class="chart-ttl"><i class='bx bx-line-chart'></i> Forecast</div>
+                    <div class="chart-tabs">
+                        <button class="ctab active" data-chart="temp">🌡 Temp</button>
+                        <button class="ctab" data-chart="rain">🌧 Rain</button>
+                        <button class="ctab" data-chart="uv">☀ UV</button>
+                        <button class="ctab" data-chart="hourly">⏱ 24h</button>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+
+        </div><!-- /w-panel -->
+    </aside>
+
+    <!-- ═══ MAIN MAP AREA ═══ -->
+    <main class="main-area">
+        <div id="map" class="map-el"></div>
+
+        <!-- Map Controls -->
+        <div class="map-controls glass-3d">
+            <button id="toggleHeatmapBtn" class="mctrl-btn active">
+                <i class='bx bxs-hot'></i> Heatmap
+            </button>
+        </div>
+
+        <!-- 7-Day Forecast Bottom Bar -->
+        <div class="forecast-bar glass-3d hidden" id="forecastBar">
+            <div class="fbar-scroll" id="forecastBarInner">
+                <!-- injected by JS -->
+            </div>
+        </div>
+    </main>
+
+</div><!-- /app-container -->
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script src="./js/api.js"></script>
+<script src="./js/map.js"></script>
+<script src="./js/particles.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
